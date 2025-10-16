@@ -1,0 +1,212 @@
+{
+	"info": {
+		"_postman_id": "7a0e5bdc-8c6e-4d95-b610-f50994b8690a",
+		"name": "CASA ROM API",
+		"description": "Collection for testing the CASA ROM Product Database API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Catalog",
+			"item": [
+				{
+					"name": "Search Catalog",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query_text\": \"abrazadera pvc 1/2\",\n  \"filters\": {\n    \"category\": \"FIXTURES\",\n    \"material\": \"PVC\"\n  },\n  \"k\": 5\n}"
+						},
+						"url": {
+							"raw": "http://localhost:5000/api/catalog/search",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "5000",
+							"path": [
+								"api",
+								"catalog",
+								"search"
+							]
+						},
+						"description": "Search catalog using hybrid approach (FULLTEXT + embeddings)"
+					},
+					"response": []
+				},
+				{
+					"name": "Ingest Catalog",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"batch_id\": \"{{$guid}}\",\n  \"rows\": [\n    {\n      \"sku\": \"AB1\",\n      \"name\": \"ABRAZADERA 12 - 20 (1/2)\",\n      \"brand\": \"TG PLAST S.R.L\",\n      \"category\": \"FIXTURES\",\n      \"material\": \"PVC\",\n      \"measure_mm\": 12,\n      \"measure_inch_str\": \"1/2\",\n      \"unit_price\": 427.82,\n      \"searchable_text\": \"ABRAZADERA 12 - 20 (1/2) FIXTURE PVC PLAST\"\n    },\n    {\n      \"sku\": \"MO2\",\n      \"name\": \"1/2 OMEGA 3/4\",\n      \"brand\": \"GRAMTOR SA\",\n      \"category\": \"FIXTURES\",\n      \"material\": null,\n      \"measure_mm\": 20,\n      \"measure_inch_str\": \"3/4\",\n      \"unit_price\": 231.18,\n      \"searchable_text\": \"1/2 OMEGA 3/4 FIXTURE GRAMTOR\"\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "http://localhost:5000/api/catalog/ingest",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "5000",
+							"path": [
+								"api",
+								"catalog",
+								"ingest"
+							]
+						},
+						"description": "Ingest catalog data"
+					},
+					"response": []
+				}
+			],
+			"description": "Catalog management endpoints"
+		},
+		{
+			"name": "Orders",
+			"item": [
+				{
+					"name": "Parse Order",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"order_text\": \"5 tubos PVC 3/4 pulgada\\nCodo de 90 grados 1 pulgada termofusion\\n2 tee PVC 1/2 pulgada\\nVálvula macho 3/4 bronce\\n10 abrazaderas para caño 1 pulgada\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:5000/api/orders/parse",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "5000",
+							"path": [
+								"api",
+								"orders",
+								"parse"
+							]
+						},
+						"description": "Parse order text into structured lines"
+					},
+					"response": []
+				}
+			],
+			"description": "Order processing endpoints"
+		},
+		{
+			"name": "Quotes",
+			"item": [
+				{
+					"name": "Create Quote",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customer_ref\": \"cliente-123\",\n  \"lines\": [\n    {\n      \"sku\": \"AB1\",\n      \"qty\": 5\n    },\n    {\n      \"sku\": \"MO2\",\n      \"qty\": 10\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "http://localhost:5000/api/quotes",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "5000",
+							"path": [
+								"api",
+								"quotes"
+							]
+						},
+						"description": "Create a new quote"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Quote",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:5000/api/quotes/{{quote_id}}",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "5000",
+							"path": [
+								"api",
+								"quotes",
+								"{{quote_id}}"
+							]
+						},
+						"description": "Get quote by ID"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Quote Status",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"CONFIRMED\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:5000/api/quotes/{{quote_id}}/status",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "5000",
+							"path": [
+								"api",
+								"quotes",
+								"{{quote_id}}",
+								"status"
+							]
+						},
+						"description": "Update quote status"
+					},
+					"response": []
+				}
+			],
+			"description": "Quote management endpoints"
+		}
+	],
+	"variable": [
+		{
+			"key": "quote_id",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
